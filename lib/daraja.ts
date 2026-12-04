@@ -173,6 +173,10 @@ export async function stkPush(
   }
 
   const shortcode = requiredEnv("BUSINESS_SHORTCODE");
+  const partyB = process.env.PARTY_B?.trim() || shortcode;
+  const transactionType =
+    process.env.TRANSACTION_TYPE?.trim() ||
+    (partyB !== shortcode ? "CustomerBuyGoodsOnline" : "CustomerPayBillOnline");
   const passkey = requiredEnv("PASSKEY");
   const callbackUrl = buildCallbackUrl();
   const timestamp = getNairobiTimestamp();
@@ -193,10 +197,10 @@ export async function stkPush(
         BusinessShortCode: shortcode,
         Password: password,
         Timestamp: timestamp,
-        TransactionType: "CustomerPayBillOnline",
+        TransactionType: transactionType,
         Amount: amount,
         PartyA: phone,
-        PartyB: shortcode,
+        PartyB: partyB,
         PhoneNumber: phone,
         CallBackURL: callbackUrl,
         AccountReference: accountRef.slice(0, 12),
